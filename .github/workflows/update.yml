@@ -1,0 +1,50 @@
+name: Check AskLink updates
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asklink-updater
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Configure Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Query API and update recipe/checksums
+        run: python3 scripts/update.py
+
+      - name: Regenerate .SRCINFO using Arch makepkg
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -v "$PWD:/work" -w /work \
+            archlinux:base-devel \
+            bash -c 'makepkg --printsrcinfo > .SRCINFO'
+
+      - name: Commit changes if any
+        run: |
+          if git diff --quiet -- PKGBUILD .SRCINFO; then
+            echo "No package metadata changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add PKGBUILD .SRCINFO
+          git commit -m "chore: update AskLink package metadata"
+          git push
