@@ -8,8 +8,8 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 软件包名称 | `asklink-bin` |
-| 当前仓库初始版本 | `4.3.9.3-1`（后续由自动更新程序维护，以 `PKGBUILD` 为准） |
+| 软件包名称 | `asklink-aur` |
+| 当前仓库初始版本 | `4.3.9.3-3`（后续由自动更新程序维护，以 `PKGBUILD` 为准） |
 | 支持架构 | `x86_64`、`aarch64` |
 | 官方网站 | https://www.asklink.com |
 | 版本查询接口 | https://api.asklink.com/download/info?osType=LINUX |
@@ -57,10 +57,12 @@ bash update.sh
 
 > 注意：本地更新的版本取决于 GitHub 仓库最后一次成功提交的打包配置。即使上游刚发布新版本，在 GitHub Actions 尚未更新仓库之前，本机也不会提前获取该版本。重复运行脚本可能重新构建并安装同一版本。
 
+首次从旧包 `asklink-bin` 迁移时，`asklink-aur` 已声明与旧包冲突并提供旧包名；若 pacman 提示替换冲突包，请确认后继续。若无法自动处理，可先卸载旧包，再安装新包。
+
 ### 卸载
 
 ```bash
-sudo pacman -Rns asklink-bin
+sudo pacman -Rns asklink-aur
 ```
 
 ## GitHub Actions 每日自动检查
