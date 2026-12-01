@@ -1,5 +1,5 @@
 # Maintainer: SDCOM-0415
-# Repackages the official AskLink Debian binary package for Arch Linux.
+# 将 AskLink 官方 Debian 二进制包重新打包为 Arch Linux 软件包。
 
 pkgname=asklink-bin
 pkgver=4.3.9.3
@@ -33,7 +33,7 @@ prepare() {
 
     data_archive=$(find "${unpack_dir}" -maxdepth 1 -type f -name 'data.tar.*' -print -quit)
     if [[ -z "${data_archive}" ]]; then
-        printf 'ERROR: no data.tar.* found in %s\n' "${deb}" >&2
+        printf '错误：在 %s 中未找到 data.tar.*\n' "${deb}" >&2
         return 1
     fi
 
