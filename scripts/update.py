@@ -121,7 +121,7 @@ def main():
         raise ValueError("无法从 PKGBUILD 读取 pkgrel")
     package_version = "{}-{}".format(version, rel_match.group(1))
     readme = README.read_text(encoding="utf-8")
-    pattern = r"(?m)^(\\| 当前软件包版本 \\| )[^\\n]*( \\|)$"
+    pattern = r"(?m)^(\| 当前软件包版本 \| )[^\n]*( \|)$"
     updated_readme, count = re.subn(
         pattern,
         lambda m: m.group(1) + "`" + package_version + "`（由 GitHub Actions 自动更新）" + m.group(2),
