@@ -38,34 +38,24 @@ makepkg -si
 
 ## 更新 AskLink
 
-### 方式一：使用 GitHub 仓库已更新的打包脚本
+本地更新**只使用 GitHub 仓库中已经提交的打包配置**。AskLink 官方版本 API 由 GitHub Actions 每天检查，本机无需再次查询 API、计算 SHA-256 或修改 `PKGBUILD`。
 
-```bash
-cd asklink-aur
-git pull --ff-only
-bash install.sh
-```
-
-该方式使用仓库已提交的 `PKGBUILD`，适合跟随 GitHub Actions 的每日更新。
-
-### 方式二：本地实时检查官方新版本（推荐）
+在最初通过 `git clone` 下载的仓库目录中，以普通用户执行：
 
 ```bash
 cd asklink-aur
 bash update.sh
 ```
 
-该脚本会执行以下操作：
+`update.sh` 会：
 
-1. 先执行 `git pull --ff-only`，同步 GitHub 仓库最新内容。
-2. 调用 AskLink 官方 Linux 版本查询接口。
-3. 读取 `data.version`、`data.urlMap["x86-deb"]` 和 `data.urlMap["ARM-deb"]`。
-4. 检查下载地址及版本信息；不会自动降级到较旧版本。
-5. 在版本、下载地址变化或校验值缺失时，下载相应的 `.deb` 文件并计算 SHA-256。
-6. 更新本地 `PKGBUILD`，重新生成 `.SRCINFO`。
-7. 通过 `makepkg` 构建并安装软件包。
+1. 执行 `git pull --ff-only`，获取 GitHub 上最新的 `PKGBUILD` 和其他文件。
+2. 安装必要的本地构建工具。
+3. 使用仓库已提交的版本号、下载链接及校验值，通过 `makepkg` 构建并安装 AskLink。
 
-`git pull --ff-only` 不会强制覆盖本地修改；如果本地文件与远程更新发生冲突，脚本会停止并提示检查。请在原始 `git clone` 的仓库目录中运行。\n\n本地更新产生的文件修改**不会自动推送到 GitHub**。运行前请确保已安装 Python 3，脚本也会尝试通过 `pacman` 安装所需依赖。
+无需手动运行 `git pull`，也无需在本地运行 `scripts/update.py`。如 Git 拉取失败（例如网络不可用、分支无法快进或本地改动冲突），脚本会停止，不会继续构建安装。
+
+> 注意：本地更新的版本取决于 GitHub 仓库最后一次成功提交的打包配置。即使上游刚发布新版本，在 GitHub Actions 尚未更新仓库之前，本机也不会提前获取该版本。重复运行脚本可能重新构建并安装同一版本。
 
 ### 卸载
 
@@ -102,7 +92,7 @@ sudo pacman -Rns asklink-bin
 | `PKGBUILD` | Arch Linux 软件包构建规则 |
 | `.SRCINFO` | 软件包元数据信息 |
 | `install.sh` | 使用仓库当前版本构建并安装 |
-| `update.sh` | 本地查询官方 API、更新打包文件并安装 |
+| `update.sh` | 拉取 GitHub 最新打包配置，并构建安装 |
 | `scripts/update.py` | 版本检查、下载链接验证和校验值更新 |
 | `.github/workflows/update.yml` | 每日自动检查与提交工作流 |
 
