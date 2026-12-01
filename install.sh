@@ -22,7 +22,7 @@ fi
 echo "正在安装构建依赖……"
 sudo pacman -S --needed -- base-devel libarchive
 
-echo "正在构建并安装 asklink-bin……"
+echo "正在构建并安装 asklink-aur……"
 makepkg --syncdeps --install --cleanbuild --force
 
 echo "AskLink 安装完成。"
