@@ -1,4 +1,4 @@
-name: Check AskLink updates
+name: 检查 AskLink 更新
 
 on:
   schedule:
@@ -17,30 +17,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Checkout repository
+      - name: 检出仓库
         uses: actions/checkout@v4
         with:
           persist-credentials: true
 
-      - name: Configure Python
+      - name: 配置 Python 环境
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Query API and update recipe/checksums
+      - name: 查询 API 并更新版本及校验值
         run: python3 scripts/update.py
 
-      - name: Regenerate .SRCINFO using Arch makepkg
+      - name: 使用 Arch makepkg 重新生成 .SRCINFO
         run: |
           docker run --rm --user "$(id -u):$(id -g)" \
             -e HOME=/tmp -v "$PWD:/work" -w /work \
             archlinux:base-devel \
             bash -c 'makepkg --printsrcinfo > .SRCINFO'
 
-      - name: Commit changes if any
+      - name: 提交更新内容（如果存在变化）
         run: |
           if git diff --quiet -- PKGBUILD .SRCINFO; then
-            echo "No package metadata changes."
+            echo "软件包元数据没有变化，无需提交。"
             exit 0
           fi
           git config user.name "github-actions[bot]"
