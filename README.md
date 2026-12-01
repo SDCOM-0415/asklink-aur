@@ -57,14 +57,15 @@ bash update.sh
 
 该脚本会执行以下操作：
 
-1. 调用 AskLink 官方 Linux 版本查询接口。
-2. 读取 `data.version`、`data.urlMap["x86-deb"]` 和 `data.urlMap["ARM-deb"]`。
-3. 检查下载地址及版本信息；不会自动降级到较旧版本。
-4. 在版本、下载地址变化或校验值缺失时，下载相应的 `.deb` 文件并计算 SHA-256。
-5. 更新本地 `PKGBUILD`，重新生成 `.SRCINFO`。
-6. 通过 `makepkg` 构建并安装软件包。
+1. 先执行 `git pull --ff-only`，同步 GitHub 仓库最新内容。
+2. 调用 AskLink 官方 Linux 版本查询接口。
+3. 读取 `data.version`、`data.urlMap["x86-deb"]` 和 `data.urlMap["ARM-deb"]`。
+4. 检查下载地址及版本信息；不会自动降级到较旧版本。
+5. 在版本、下载地址变化或校验值缺失时，下载相应的 `.deb` 文件并计算 SHA-256。
+6. 更新本地 `PKGBUILD`，重新生成 `.SRCINFO`。
+7. 通过 `makepkg` 构建并安装软件包。
 
-本地更新产生的文件修改**不会自动推送到 GitHub**。运行前请确保已安装 Python 3，脚本也会尝试通过 `pacman` 安装所需依赖。
+`git pull --ff-only` 不会强制覆盖本地修改；如果本地文件与远程更新发生冲突，脚本会停止并提示检查。请在原始 `git clone` 的仓库目录中运行。\n\n本地更新产生的文件修改**不会自动推送到 GitHub**。运行前请确保已安装 Python 3，脚本也会尝试通过 `pacman` 安装所需依赖。
 
 ### 卸载
 
