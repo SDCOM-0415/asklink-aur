@@ -9,7 +9,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 软件包名称 | `asklink-aur` |
-| 当前仓库初始版本 | `4.3.9.3-3`（后续由自动更新程序维护，以 `PKGBUILD` 为准） |
+| 当前软件包版本 | `4.3.9.3-3`（由 GitHub Actions 自动更新） |
 | 支持架构 | `x86_64`、`aarch64` |
 | 官方网站 | https://www.asklink.com |
 | 版本查询接口 | https://api.asklink.com/download/info?osType=LINUX |
@@ -75,7 +75,7 @@ sudo pacman -Rns asklink-aur
 2. 比较远程信息与当前 `PKGBUILD`，跳过降级。
 3. 需要更新时下载官方文件并计算 SHA-256，不再依赖手动猜测下载路径。
 4. 在 Arch Linux 容器中使用 `makepkg --printsrcinfo` 重新生成 `.SRCINFO`。
-5. 若 `PKGBUILD` 或 `.SRCINFO` 有变化，则由 GitHub Actions 自动提交并推送；没有变化则不创建提交。
+5. 同步 README 中的当前软件包版本（包括 `pkgrel`），与 `PKGBUILD`、`.SRCINFO` 一起提交；没有变化则不创建提交。
 
 也可打开仓库的 **Actions → Check AskLink updates → Run workflow** 手动触发检查。
 
