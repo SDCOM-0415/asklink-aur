@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronize PKGBUILD sources, version and SHA-256 checksums with AskLink's API."""
+"""通过 AskLink 官方 API 同步 PKGBUILD 的版本、下载地址和 SHA-256 校验值。"""
 import hashlib
 import json
 import re
@@ -23,7 +23,7 @@ def fetch_json():
 
 def parse_version(value):
     if not isinstance(value, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", value):
-        raise ValueError("Unexpected upstream version format: {!r}".format(value))
+        raise ValueError("上游版本号格式不符合预期：{!r}".format(value))
     return tuple(int(part) for part in value.split("."))
 
 
@@ -31,20 +31,20 @@ def replace_assignment(text, name, value):
     pattern = r"(?m)^" + re.escape(name) + r"=.*$"
     updated, count = re.subn(pattern, lambda _: name + "=" + value, text)
     if count != 1:
-        raise ValueError("Expected one assignment for " + name)
+        raise ValueError("预期仅有一处变量赋值：" + name)
     return updated
 
 
 def validated_url(value, version, suffix):
     if not isinstance(value, str):
-        raise ValueError("Missing upstream URL for " + suffix)
+        raise ValueError("缺少对应架构的上游下载地址：" + suffix)
     parsed = urlparse(value)
     expected_file = "AskLink-{}-{}.deb".format(version, suffix)
     if (parsed.scheme != "https" or parsed.hostname != "dl.asklink.com"
             or parsed.username or parsed.password or parsed.port
             or parsed.query or parsed.fragment
             or Path(parsed.path).name != expected_file):
-        raise ValueError("Unexpected download URL: " + value)
+        raise ValueError("下载地址不符合预期：" + value)
     return value
 
 
@@ -60,30 +60,30 @@ def sha256_download(url):
             count += len(chunk)
             digest.update(chunk)
     if count == 0:
-        raise ValueError("Empty download: " + url)
+        raise ValueError("下载文件为空：" + url)
     return digest.hexdigest()
 
 
 def main():
     payload = fetch_json()
     if payload.get("errcode") != 0 or not isinstance(payload.get("data"), dict):
-        raise ValueError("AskLink API returned an error or invalid data")
+        raise ValueError("AskLink API 返回错误或数据格式无效")
     data = payload["data"]
     version = data["version"]
     new_version = parse_version(version)
     urls = data.get("urlMap")
     if not isinstance(urls, dict):
-        raise ValueError("AskLink API has no urlMap")
+        raise ValueError("AskLink API 返回数据缺少 urlMap")
     x86_url = validated_url(urls.get("x86-deb"), version, "x86_64")
     arm_url = validated_url(urls.get("ARM-deb"), version, "aarch64")
 
     original = PKGBUILD.read_text(encoding="utf-8")
     match = re.search(r"(?m)^pkgver=([0-9.]+)$", original)
     if not match:
-        raise ValueError("Cannot read pkgver from PKGBUILD")
+        raise ValueError("无法从 PKGBUILD 读取 pkgver")
     old_version = match.group(1)
     if new_version < parse_version(old_version):
-        print("API version {} is older than packaged {}; no downgrade.".format(version, old_version))
+        print("API 版本 {} 低于当前打包版本 {}，跳过降级。".format(version, old_version))
         return 0
 
     url_lines = {
@@ -97,7 +97,7 @@ def main():
     for name, value in url_lines.items():
         desired = replace_assignment(desired, name, value)
 
-    # Only redownload when version/source changes or checksums are not yet populated.
+    # 仅在版本、下载地址发生变化或尚未填写校验值时重新下载。
     def existing(name):
         found = re.search(r"(?m)^" + re.escape(name) + r"=\('([^']+)'\)$", original)
         return found.group(1) if found else None
@@ -110,15 +110,15 @@ def main():
         old_source = re.search(r"(?m)^" + source_name + r"=(.*)$", original)
         checksum = existing(sha_name)
         if not old_source or old_source.group(1) != new_source or not checksum or checksum == "SKIP":
-            print("Hashing " + url, flush=True)
+            print("正在计算 SHA-256：" + url, flush=True)
             checksum = sha256_download(url)
         desired = replace_assignment(desired, sha_name, "('" + checksum + "')")
 
     if desired == original:
-        print("Already up to date: " + version)
+        print("当前已是最新版本：" + version)
         return 0
     PKGBUILD.write_text(desired, encoding="utf-8")
-    print("Updated PKGBUILD: {} -> {}".format(old_version, version))
+    print("已更新 PKGBUILD：{} -> {}".format(old_version, version))
     return 0
 
 
@@ -126,5 +126,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (KeyError, ValueError, OSError, json.JSONDecodeError) as exc:
-        print("Update failed: " + str(exc), file=sys.stderr)
+        print("更新失败：" + str(exc), file=sys.stderr)
         sys.exit(1)
