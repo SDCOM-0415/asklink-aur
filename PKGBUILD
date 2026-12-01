@@ -3,7 +3,7 @@
 
 pkgname=asklink-bin
 pkgver=4.3.9.3
-pkgrel=1
+pkgrel=2
 pkgdesc='AskLink Remote'
 arch=('x86_64' 'aarch64')
 url='https://www.asklink.com'
@@ -16,8 +16,8 @@ depends=(
     'jack'
 )
 
-source_x86_64=("https://dl.asklink.com/linux/${pkgver}/AskLink-${pkgver}-x86_64.deb")
-source_aarch64=("https://dl.asklink.com/linux/${pkgver}/AskLink-${pkgver}-aarch64.deb")
+source_x86_64=("https://dl.asklink.com/download/linux/AskLink-4.3.9.3-x86_64.deb")
+source_aarch64=("https://dl.asklink.com/download/linux/AskLink-4.3.9.3-aarch64.deb")
 sha256sums_x86_64=('SKIP')
 sha256sums_aarch64=('SKIP')
 noextract=("AskLink-${pkgver}-x86_64.deb" "AskLink-${pkgver}-aarch64.deb")
