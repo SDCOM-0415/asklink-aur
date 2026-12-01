@@ -49,7 +49,7 @@ sudo pacman -Rns asklink-bin
 
 ## Automatic GitHub updates
 
-The workflow [`.github/workflows/update.yml`](.github/workflows/update.yml) runs **daily at 03:17 UTC (11:17 Singapore/Beijing time)** and can also be started manually in **Actions → Check AskLink updates → Run workflow**.
+The workflow [`.github/workflows/update.yml`](.github/workflows/update.yml) runs **daily at 00:00 UTC (08:00 Beijing/Singapore time)** and can also be started manually in **Actions → Check AskLink updates → Run workflow**.
 
 It:
 1. Fetches the official Linux release API.
