@@ -21,8 +21,8 @@ depends=(
 
 source_x86_64=("https://dl.asklink.com/download/linux/AskLink-4.3.9.3-x86_64.deb")
 source_aarch64=("https://dl.asklink.com/download/linux/AskLink-4.3.9.3-aarch64.deb")
-sha256sums_x86_64=('SKIP')
-sha256sums_aarch64=('SKIP')
+sha256sums_x86_64=('24911af6aa891cbba706059da3d020b8335b52ee3422413d2e8072aabba6233e')
+sha256sums_aarch64=('0a5071b42fb4b18f535802246868c1125556cadf7858348a7e9a9104ada349b3')
 noextract=("AskLink-${pkgver}-x86_64.deb" "AskLink-${pkgver}-aarch64.deb")
 
 prepare() {
