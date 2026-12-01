@@ -1,7 +1,7 @@
 pkgbase = asklink-bin
 	pkgdesc = AskLink Remote
 	pkgver = 4.3.9.3
-	pkgrel = 1
+	pkgrel = 2
 	url = https://www.asklink.com
 	arch = x86_64
 	arch = aarch64
@@ -13,9 +13,9 @@ pkgbase = asklink-bin
 	depends = jack
 	noextract = AskLink-4.3.9.3-x86_64.deb
 	noextract = AskLink-4.3.9.3-aarch64.deb
-	source_x86_64 = https://dl.asklink.com/linux/4.3.9.3/AskLink-4.3.9.3-x86_64.deb
+	source_x86_64 = https://dl.asklink.com/download/linux/AskLink-4.3.9.3-x86_64.deb
 	sha256sums_x86_64 = SKIP
-	source_aarch64 = https://dl.asklink.com/linux/4.3.9.3/AskLink-4.3.9.3-aarch64.deb
+	source_aarch64 = https://dl.asklink.com/download/linux/AskLink-4.3.9.3-aarch64.deb
 	sha256sums_aarch64 = SKIP
 
 pkgname = asklink-bin
