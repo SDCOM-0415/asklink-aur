@@ -2,12 +2,12 @@
 set -euo pipefail
 
 if [[ ${EUID} -eq 0 ]]; then
-    echo "Do not run this script as root. makepkg must run as a regular user." >&2
+    echo "请使用普通用户运行此脚本，makepkg 不能以 root 身份运行。" >&2
     exit 1
 fi
 
 if ! command -v pacman >/dev/null 2>&1 || ! command -v makepkg >/dev/null 2>&1; then
-    echo "This installer requires Arch Linux (or an Arch-based distribution) with pacman and makepkg." >&2
+    echo "此安装脚本需要 Arch Linux（或其衍生发行版），并且必须安装 pacman 和 makepkg。" >&2
     exit 1
 fi
 
@@ -15,14 +15,14 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "${script_dir}"
 
 if [[ ! -f PKGBUILD ]]; then
-    echo "PKGBUILD not found next to install.sh" >&2
+    echo "在 install.sh 所在目录中未找到 PKGBUILD。" >&2
     exit 1
 fi
 
-echo "Installing build dependencies..."
+echo "正在安装构建依赖……"
 sudo pacman -S --needed -- base-devel libarchive
 
-echo "Building and installing asklink-bin..."
+echo "正在构建并安装 asklink-bin……"
 makepkg --syncdeps --install --cleanbuild --force
 
-echo "AskLink installation finished."
+echo "AskLink 安装完成。"
