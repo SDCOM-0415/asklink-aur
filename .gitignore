@@ -1,0 +1,6 @@
+# makepkg downloads and build output
+*.deb
+*.pkg.tar.*
+src/
+pkg/
+*.log
