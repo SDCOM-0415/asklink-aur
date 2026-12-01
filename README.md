@@ -52,7 +52,7 @@ bash install.sh
 
 ```bash
 cd asklink-aur
-bash update-local.sh
+bash update.sh
 ```
 
 该脚本会执行以下操作：
@@ -101,7 +101,7 @@ sudo pacman -Rns asklink-bin
 | `PKGBUILD` | Arch Linux 软件包构建规则 |
 | `.SRCINFO` | 软件包元数据信息 |
 | `install.sh` | 使用仓库当前版本构建并安装 |
-| `update-local.sh` | 本地查询官方 API、更新打包文件并安装 |
+| `update.sh` | 本地查询官方 API、更新打包文件并安装 |
 | `scripts/update.py` | 版本检查、下载链接验证和校验值更新 |
 | `.github/workflows/update.yml` | 每日自动检查与提交工作流 |
 
