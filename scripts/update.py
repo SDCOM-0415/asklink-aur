@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 API = "https://api.asklink.com/download/info?osType=LINUX"
 ROOT = Path(__file__).resolve().parents[1]
 PKGBUILD = ROOT / "PKGBUILD"
+README = ROOT / "README.md"
 AGENT = "asklink-aur-updater/1.0"
 TIMEOUT = 45
 
@@ -114,11 +115,30 @@ def main():
             checksum = sha256_download(url)
         desired = replace_assignment(desired, sha_name, "('" + checksum + "')")
 
-    if desired == original:
-        print("当前已是最新版本：" + version)
+    # README 中的版本由同一次官方 API 更新维护，避免手工硬编码。
+    rel_match = re.search(r"(?m)^pkgrel=([0-9]+)$", desired)
+    if not rel_match:
+        raise ValueError("无法从 PKGBUILD 读取 pkgrel")
+    package_version = "{}-{}".format(version, rel_match.group(1))
+    readme = README.read_text(encoding="utf-8")
+    pattern = r"(?m)^(\\| 当前软件包版本 \\| )[^\\n]*( \\|)$"
+    updated_readme, count = re.subn(
+        pattern,
+        lambda m: m.group(1) + "`" + package_version + "`（由 GitHub Actions 自动更新）" + m.group(2),
+        readme,
+    )
+    if count != 1:
+        raise ValueError("README 中未找到唯一的当前软件包版本字段")
+
+    if desired == original and updated_readme == readme:
+        print("当前已是最新版本：" + package_version)
         return 0
-    PKGBUILD.write_text(desired, encoding="utf-8")
-    print("已更新 PKGBUILD：{} -> {}".format(old_version, version))
+    if desired != original:
+        PKGBUILD.write_text(desired, encoding="utf-8")
+        print("已更新 PKGBUILD：{} -> {}".format(old_version, version))
+    if updated_readme != readme:
+        README.write_text(updated_readme, encoding="utf-8")
+        print("已同步 README 当前版本：" + package_version)
     return 0
 
 
