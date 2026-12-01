@@ -1,13 +1,16 @@
 # Maintainer: SDCOM-0415
 # 将 AskLink 官方 Debian 二进制包重新打包为 Arch Linux 软件包。
 
-pkgname=asklink-bin
+pkgname=asklink-aur
 pkgver=4.3.9.3
-pkgrel=2
+pkgrel=3
 pkgdesc='AskLink Remote'
 arch=('x86_64' 'aarch64')
 url='https://www.asklink.com'
 license=('commercial')
+provides=('asklink-bin')
+conflicts=('asklink-bin')
+replaces=('asklink-bin')
 depends=(
     'pulse-native-provider'
     'libxtst'
